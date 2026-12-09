@@ -225,6 +225,78 @@
       transition: color 0.18s ease;
     }
 
+    .hero-balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .set-balance-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .set-balance-btn:hover {
+      background: var(--chip-active);
+    }
+
+    .set-balance-btn:active {
+      transform: scale(0.96);
+    }
+
+    .signed-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .sign-toggle-btn {
+      min-width: 52px;
+      min-height: 54px;
+      padding: 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .sign-toggle-btn:hover {
+      background: var(--chip-active);
+    }
+
+    .sign-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .set-balance-actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+
     .balance-readout.is-negative {
       color: var(--negative);
     }
@@ -772,25 +844,34 @@
 <body>
   <main class="app">
     <header class="app-header">
-      <div class="header-title-wrap">
+      <!-- <div class="header-title-wrap">
         <h1 class="app-title" id="app-title">Daily Balance</h1>
         <span class="offline-pill" id="offline-pill" aria-live="polite">Offline</span>
-      </div>
-      <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Open settings" title="Settings">
+      </div> -->
+      <!-- <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Open settings" title="Settings">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-      </button>
+      </button> -->
     </header>
 
     <section class="card hero-card" aria-label="Current balance">
       <div class="hero-top">
-        <span class="hero-label">Current Balance</span>
-        <span class="rate-pill" id="rate-pill">+10 / day</span>
+        <!-- <span class="hero-label">Current Balance</span> -->
+        <!-- <span class="rate-pill" id="rate-pill">+10 / day</span> -->
       </div>
-      <p class="balance-readout" id="balance-readout" aria-live="polite">0</p>
-      <p class="breakdown-subtitle" id="breakdown-subtitle">+0 accrued over 0 days · -0 spent</p>
+      <div class="hero-balance-row">
+        <p class="balance-readout" id="balance-readout" aria-live="polite">0</p>
+        <button type="button" class="set-balance-btn" id="open-set-balance-btn" aria-label="Set balance">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>Set</span>
+        </button>
+      </div>
+      <!-- <p class="breakdown-subtitle" id="breakdown-subtitle">+0 accrued over 0 days · -0 spent</p> -->
     </section>
 
     <section class="card subtract-card" aria-label="Log deduction">
@@ -807,8 +888,9 @@
             enterkeyhint="done"
             placeholder="0.00"
             aria-label="Amount to subtract"
+            autofocus
           >
-          <label class="sr-only" for="note-input">Optional note</label>
+          <!-- <label class="sr-only" for="note-input">Optional note</label>
           <input
             type="text"
             id="note-input"
@@ -818,7 +900,7 @@
             enterkeyhint="done"
             placeholder="Note (optional, e.g. Coffee)"
             aria-label="Optional note"
-          >
+          > -->
         </div>
         <p class="form-error" id="subtract-error" role="alert"></p>
         <button type="submit" class="primary-btn" id="subtract-btn">Subtract</button>
@@ -844,6 +926,48 @@
       <ul class="entries-list archived-list" id="archived-list"></ul>
     </details>
   </main>
+
+  <!-- Set Balance Modal -->
+  <div class="modal-backdrop" id="set-balance-modal" role="dialog" aria-modal="true" aria-labelledby="set-balance-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="set-balance-modal-title">Set Balance</h2>
+        <button type="button" class="icon-btn" id="close-set-balance-btn" aria-label="Close set balance">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="settings-form" id="set-balance-form" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="set-balance-input">New Balance</label>
+            <div class="signed-input-row">
+              <button type="button" class="sign-toggle-btn" id="set-balance-sign-btn" aria-label="Toggle negative sign" title="Toggle positive/negative">±</button>
+              <input
+                type="text"
+                id="set-balance-input"
+                class="field-input amount-input"
+                inputmode="decimal"
+                autocomplete="off"
+                enterkeyhint="done"
+                placeholder="0.00"
+              >
+            </div>
+            <p class="field-hint" id="set-balance-current-hint"></p>
+            <p class="field-hint">Sets your balance immediately, anchors to today, and moves existing entries to Archived History.</p>
+          </div>
+
+          <p class="form-error" id="set-balance-error" role="alert"></p>
+          <div class="set-balance-actions">
+            <button type="button" class="secondary-btn" id="reset-zero-btn">Reset to 0</button>
+            <button type="submit" class="primary-btn">Set Balance</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <!-- Settings & Data Portability Modal -->
   <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
@@ -913,7 +1037,7 @@
         </section>
 
         <div class="modal-footer-meta">
-          <span id="app-version-label">v1.0.0</span>
+          <span id="app-version-label">v1.1.1</span>
           <span id="storage-status-label">Stored locally</span>
         </div>
       </div>
@@ -932,7 +1056,7 @@
 
       const STORAGE_KEY = 'balance_tracker_v1';
       const SCHEMA_VERSION = 1;
-      const APP_VERSION = 'v1.0.0';
+      const APP_VERSION = 'v1.1.1';
       const MS_PER_DAY = 86400000;
       const PREFIX_UNITS = new Set(['$', '€', '£', '¥', '₹', '₩', '¢', '₪', '฿', '₫', '₱', '₴', '₺']);
 
@@ -1005,7 +1129,7 @@
           config: {
             title: 'Daily Balance',
             unit: '',
-            dailyIncrement: 10,
+            dailyIncrement: 500,
             allowNegative: true,
           },
           anchor: {
@@ -1248,9 +1372,12 @@
         if (hasOverride) {
           parsedOverride = parseNumericInput(updates.overrideBalance);
           if (!Number.isFinite(parsedOverride)) {
-            throw new Error('Manual balance adjustment must be a valid number.');
+            throw new Error('Balance must be a valid number.');
           }
           parsedOverride = roundNumber(parsedOverride);
+          if (!nextAllowNegative && parsedOverride < 0) {
+            throw new Error('Balance cannot be negative (enable negative balances in Settings).');
+          }
         }
 
         const hasAnchorDate =
@@ -1310,6 +1437,21 @@
         };
         saveState(state);
         return state;
+      }
+
+      function cloneState(targetState) {
+        return typeof structuredClone === 'function'
+          ? structuredClone(targetState)
+          : JSON.parse(JSON.stringify(targetState));
+      }
+
+      function setBalance(newBalance, todayStr = getLocalDateString()) {
+        if (newBalance === undefined || newBalance === null || String(newBalance).trim() === '') {
+          throw new Error('Enter a balance amount.');
+        }
+        const previousState = cloneState(state);
+        updateSettings({ overrideBalance: newBalance }, todayStr);
+        return { previousState, state };
       }
 
       // ---------------------------------------------------------------
@@ -1383,7 +1525,16 @@
         offlinePill: document.getElementById('offline-pill'),
         ratePill: document.getElementById('rate-pill'),
         balanceReadout: document.getElementById('balance-readout'),
+        openSetBalanceBtn: document.getElementById('open-set-balance-btn'),
         breakdownSubtitle: document.getElementById('breakdown-subtitle'),
+        setBalanceModal: document.getElementById('set-balance-modal'),
+        closeSetBalanceBtn: document.getElementById('close-set-balance-btn'),
+        setBalanceForm: document.getElementById('set-balance-form'),
+        setBalanceInput: document.getElementById('set-balance-input'),
+        setBalanceSignBtn: document.getElementById('set-balance-sign-btn'),
+        setBalanceCurrentHint: document.getElementById('set-balance-current-hint'),
+        setBalanceError: document.getElementById('set-balance-error'),
+        resetZeroBtn: document.getElementById('reset-zero-btn'),
         presetChips: document.getElementById('preset-chips'),
         subtractForm: document.getElementById('subtract-form'),
         amountInput: document.getElementById('amount-input'),
@@ -1657,6 +1808,86 @@
         );
       });
 
+      // Set Balance Modal
+      function openSetBalanceModal() {
+        const { currentBalance } = computeBalance(state);
+        dom.setBalanceInput.value = '';
+        dom.setBalanceInput.placeholder = String(currentBalance);
+        dom.setBalanceSignBtn.hidden = !state.config.allowNegative;
+        dom.setBalanceCurrentHint.textContent =
+          `Current balance: ${formatValue(currentBalance, state.config.unit)}`;
+        setInlineError(dom.setBalanceError, '');
+
+        dom.setBalanceModal.hidden = false;
+        requestAnimationFrame(() => {
+          dom.setBalanceModal.classList.add('open');
+          dom.setBalanceInput.focus();
+        });
+      }
+
+      function closeSetBalanceModal() {
+        dom.setBalanceModal.classList.remove('open');
+        setTimeout(() => {
+          if (!dom.setBalanceModal.classList.contains('open')) {
+            dom.setBalanceModal.hidden = true;
+          }
+        }, 210);
+      }
+
+      function applySetBalance(rawValue) {
+        setInlineError(dom.setBalanceError, '');
+        try {
+          const { previousState } = setBalance(rawValue);
+          const { currentBalance } = computeBalance(state);
+          render();
+          closeSetBalanceModal();
+          showToast(
+            `Balance set to ${formatValue(currentBalance, state.config.unit)}`,
+            'Undo',
+            () => {
+              state = previousState;
+              saveState(state);
+              render();
+            }
+          );
+        } catch (err) {
+          setInlineError(dom.setBalanceError, err.message);
+          dom.setBalanceInput.focus();
+        }
+      }
+
+      dom.openSetBalanceBtn.addEventListener('click', openSetBalanceModal);
+      dom.closeSetBalanceBtn.addEventListener('click', closeSetBalanceModal);
+      dom.setBalanceModal.addEventListener('click', (event) => {
+        if (event.target === dom.setBalanceModal) {
+          closeSetBalanceModal();
+        }
+      });
+
+      dom.setBalanceSignBtn.addEventListener('click', () => {
+        const current = dom.setBalanceInput.value.trim();
+        if (current.startsWith('-')) {
+          dom.setBalanceInput.value = current.slice(1);
+        } else {
+          dom.setBalanceInput.value = `-${current}`;
+        }
+        setInlineError(dom.setBalanceError, '');
+        dom.setBalanceInput.focus();
+      });
+
+      dom.setBalanceInput.addEventListener('input', () => {
+        setInlineError(dom.setBalanceError, '');
+      });
+
+      dom.resetZeroBtn.addEventListener('click', () => {
+        applySetBalance(0);
+      });
+
+      dom.setBalanceForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        applySetBalance(dom.setBalanceInput.value);
+      });
+
       // Settings Modal
       function openSettingsModal() {
         const { unit } = state.config;
@@ -1694,7 +1925,10 @@
         }
       });
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && dom.settingsModal.classList.contains('open')) {
+        if (event.key !== 'Escape') return;
+        if (dom.setBalanceModal.classList.contains('open')) {
+          closeSetBalanceModal();
+        } else if (dom.settingsModal.classList.contains('open')) {
           closeSettingsModal();
         }
       });
@@ -1819,6 +2053,7 @@
       // Initial render
       updateOnlineStatus();
       render();
+      dom.amountInput.focus({ preventScroll: true });
 
       // Public API for console verification & automated tests
       window.BalanceTracker = Object.freeze({
@@ -1836,7 +2071,8 @@
         deleteEntry,
         restoreEntry,
         updateSettings,
-        getState: () => (typeof structuredClone === 'function' ? structuredClone(state) : JSON.parse(JSON.stringify(state))),
+        setBalance,
+        getState: () => cloneState(state),
         render,
       });
     })();
