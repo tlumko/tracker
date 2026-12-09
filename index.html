@@ -24,11 +24,8 @@
       --border: #dde3ea;
       --accent: #0f766e;
       --accent-hover: #0d625c;
-      --accent-soft: rgba(15, 118, 110, 0.11);
-      --positive: #047857;
       --negative: #dc2626;
       --negative-soft: rgba(220, 38, 38, 0.1);
-      --chip-bg: #eef2f6;
       --chip-active: #dce4ec;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
@@ -49,11 +46,8 @@
         --border: #2a3340;
         --accent: #10b981;
         --accent-hover: #059669;
-        --accent-soft: rgba(16, 185, 129, 0.16);
-        --positive: #34d399;
         --negative: #f87171;
         --negative-soft: rgba(248, 113, 113, 0.15);
-        --chip-bg: #212834;
         --chip-active: #2e3748;
         --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
         --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -92,49 +86,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-    }
-
-    /* Header */
-    .app-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 48px;
-    }
-
-    .header-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .app-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .offline-pill {
-      display: none;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      background: var(--surface-subtle);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .offline-pill.visible {
-      display: inline-flex;
     }
 
     .icon-btn {
@@ -179,38 +130,14 @@
 
     /* Hero Balance Card */
     .hero-card {
-      padding: 20px 20px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      padding: 20px;
     }
 
-    .hero-top {
+    .hero-balance-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .hero-label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    .rate-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--positive);
-      font-size: 0.78rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      gap: 12px;
     }
 
     .balance-readout {
@@ -225,134 +152,16 @@
       transition: color 0.18s ease;
     }
 
-    .hero-balance-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .set-balance-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 48px;
-      padding: 0 14px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--surface-subtle);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-
-    .set-balance-btn:hover {
-      background: var(--chip-active);
-    }
-
-    .set-balance-btn:active {
-      transform: scale(0.96);
-    }
-
-    .signed-input-row {
-      display: flex;
-      align-items: stretch;
-      gap: 8px;
-    }
-
-    .sign-toggle-btn {
-      min-width: 52px;
-      min-height: 54px;
-      padding: 0 12px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--surface-subtle);
-      color: var(--text);
-      font-size: 1.2rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-
-    .sign-toggle-btn:hover {
-      background: var(--chip-active);
-    }
-
-    .sign-toggle-btn:active {
-      transform: scale(0.96);
-    }
-
-    .set-balance-actions {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 10px;
-    }
-
     .balance-readout.is-negative {
       color: var(--negative);
-    }
-
-    .breakdown-subtitle {
-      margin: 0;
-      font-size: 0.875rem;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.4;
     }
 
     /* Quick-Subtract Form Card */
     .subtract-card {
       padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .chips-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-      gap: 8px;
-    }
-
-    .preset-chip {
-      min-height: 48px;
-      padding: 0 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--chip-bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background-color 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
-    }
-
-    .preset-chip:hover {
-      background: var(--chip-active);
-    }
-
-    .preset-chip:active {
-      transform: scale(0.96);
     }
 
     .subtract-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .input-row {
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -499,31 +308,14 @@
       border-bottom: none;
     }
 
-    .entry-meta {
+    .entry-time {
       min-width: 0;
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .entry-note {
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: var(--text);
+      font-size: 0.9rem;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .entry-note.is-placeholder {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .entry-time {
-      font-size: 0.78rem;
-      color: var(--text-muted);
     }
 
     .entry-right {
@@ -600,7 +392,7 @@
     }
 
     .archived-list .entry-item {
-      padding-right: 16px;
+      padding: 14px 16px;
       opacity: 0.78;
     }
 
@@ -843,65 +635,32 @@
 </head>
 <body>
   <main class="app">
-    <header class="app-header">
-      <!-- <div class="header-title-wrap">
-        <h1 class="app-title" id="app-title">Daily Balance</h1>
-        <span class="offline-pill" id="offline-pill" aria-live="polite">Offline</span>
-      </div> -->
-      <!-- <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Open settings" title="Settings">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button> -->
-    </header>
-
     <section class="card hero-card" aria-label="Current balance">
-      <div class="hero-top">
-        <!-- <span class="hero-label">Current Balance</span> -->
-        <!-- <span class="rate-pill" id="rate-pill">+10 / day</span> -->
-      </div>
       <div class="hero-balance-row">
         <p class="balance-readout" id="balance-readout" aria-live="polite">0</p>
-        <button type="button" class="set-balance-btn" id="open-set-balance-btn" aria-label="Set balance">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Open settings" title="Settings">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span>Set</span>
         </button>
       </div>
-      <!-- <p class="breakdown-subtitle" id="breakdown-subtitle">+0 accrued over 0 days · -0 spent</p> -->
     </section>
 
     <section class="card subtract-card" aria-label="Log deduction">
-      <!-- <div class="chips-row" id="preset-chips" aria-label="Quick subtract presets"></div> -->
       <form class="subtract-form" id="subtract-form" novalidate>
-        <div class="input-row">
-          <label class="sr-only" for="amount-input">Amount to subtract</label>
-          <input
-            type="text"
-            id="amount-input"
-            class="field-input amount-input"
-            inputmode="decimal"
-            autocomplete="off"
-            enterkeyhint="done"
-            placeholder="0.00"
-            aria-label="Amount to subtract"
-            autofocus
-          >
-          <!-- <label class="sr-only" for="note-input">Optional note</label>
-          <input
-            type="text"
-            id="note-input"
-            class="field-input"
-            maxlength="120"
-            autocomplete="off"
-            enterkeyhint="done"
-            placeholder="Note (optional, e.g. Coffee)"
-            aria-label="Optional note"
-          > -->
-        </div>
+        <label class="sr-only" for="amount-input">Amount to subtract</label>
+        <input
+          type="text"
+          id="amount-input"
+          class="field-input amount-input"
+          inputmode="decimal"
+          autocomplete="off"
+          enterkeyhint="done"
+          placeholder="0.00"
+          aria-label="Amount to subtract"
+          autofocus
+        >
         <p class="form-error" id="subtract-error" role="alert"></p>
         <button type="submit" class="primary-btn" id="subtract-btn">Subtract</button>
       </form>
@@ -927,48 +686,6 @@
     </details>
   </main>
 
-  <!-- Set Balance Modal -->
-  <div class="modal-backdrop" id="set-balance-modal" role="dialog" aria-modal="true" aria-labelledby="set-balance-modal-title" hidden>
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 class="modal-title" id="set-balance-modal-title">Set Balance</h2>
-        <button type="button" class="icon-btn" id="close-set-balance-btn" aria-label="Close set balance">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body">
-        <form class="settings-form" id="set-balance-form" novalidate>
-          <div class="field-group">
-            <label class="field-label" for="set-balance-input">New Balance</label>
-            <div class="signed-input-row">
-              <button type="button" class="sign-toggle-btn" id="set-balance-sign-btn" aria-label="Toggle negative sign" title="Toggle positive/negative">±</button>
-              <input
-                type="text"
-                id="set-balance-input"
-                class="field-input amount-input"
-                inputmode="decimal"
-                autocomplete="off"
-                enterkeyhint="done"
-                placeholder="0.00"
-              >
-            </div>
-            <p class="field-hint" id="set-balance-current-hint"></p>
-            <p class="field-hint">Sets your balance immediately, anchors to today, and moves existing entries to Archived History.</p>
-          </div>
-
-          <p class="form-error" id="set-balance-error" role="alert"></p>
-          <div class="set-balance-actions">
-            <button type="button" class="secondary-btn" id="reset-zero-btn">Reset to 0</button>
-            <button type="submit" class="primary-btn">Set Balance</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <!-- Settings & Data Portability Modal -->
   <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
     <div class="modal-sheet">
@@ -983,11 +700,6 @@
       </div>
       <div class="modal-body">
         <form class="settings-form" id="settings-form" novalidate>
-          <div class="field-group">
-            <label class="field-label" for="setting-title">Tracker Title</label>
-            <input type="text" id="setting-title" class="field-input" maxlength="60" placeholder="Daily Balance">
-          </div>
-
           <div class="field-grid-2">
             <div class="field-group">
               <label class="field-label" for="setting-unit">Unit Label</label>
@@ -1037,7 +749,7 @@
         </section>
 
         <div class="modal-footer-meta">
-          <span id="app-version-label">v1.1.2</span>
+          <span id="app-version-label">v1.1.3</span>
           <span id="storage-status-label">Stored locally</span>
         </div>
       </div>
@@ -1056,7 +768,7 @@
 
       const STORAGE_KEY = 'balance_tracker_v1';
       const SCHEMA_VERSION = 1;
-      const APP_VERSION = 'v1.1.2';
+      const APP_VERSION = 'v1.1.3';
       const MS_PER_DAY = 86400000;
       const PREFIX_UNITS = new Set(['$', '€', '£', '¥', '₹', '₩', '¢', '₪', '฿', '₫', '₱', '₴', '₺']);
 
@@ -1127,7 +839,6 @@
         return {
           version: SCHEMA_VERSION,
           config: {
-            title: 'Daily Balance',
             unit: '',
             dailyIncrement: 500,
             allowNegative: true,
@@ -1152,14 +863,12 @@
         if (!Number.isFinite(amount) || amount <= 0) {
           throw new Error(`Invalid ${label}: amount must be a positive number.`);
         }
-        const note = entry.note === undefined || entry.note === null ? '' : String(entry.note);
         if (typeof entry.timestamp !== 'string' || Number.isNaN(Date.parse(entry.timestamp))) {
           throw new Error(`Invalid ${label}: invalid timestamp.`);
         }
         return {
           id: entry.id.trim(),
           amount: roundNumber(amount),
-          note: note.slice(0, 120),
           timestamp: entry.timestamp,
         };
       }
@@ -1174,9 +883,6 @@
         if (!raw.config || typeof raw.config !== 'object') {
           throw new Error('Missing config object.');
         }
-        const title = typeof raw.config.title === 'string' && raw.config.title.trim()
-          ? raw.config.title.trim().slice(0, 60)
-          : 'Daily Balance';
         const unit = typeof raw.config.unit === 'string'
           ? raw.config.unit.trim().slice(0, 16)
           : '';
@@ -1217,7 +923,6 @@
         return {
           version: SCHEMA_VERSION,
           config: {
-            title,
             unit,
             dailyIncrement: roundNumber(dailyIncrement),
             allowNegative,
@@ -1289,7 +994,7 @@
       let state = loadState();
       let lastRenderedDate = getLocalDateString();
 
-      function addEntry(amount, note = '') {
+      function addEntry(amount) {
         const numericAmount = parseNumericInput(amount);
         if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
           throw new Error('Enter a valid amount greater than 0.');
@@ -1305,7 +1010,6 @@
         const entry = {
           id: generateId(),
           amount: cleanAmount,
-          note: String(note || '').trim().slice(0, 120),
           timestamp: new Date().toISOString(),
         };
 
@@ -1344,9 +1048,6 @@
       }
 
       function updateSettings(updates, todayStr = getLocalDateString()) {
-        const nextTitle = updates.title !== undefined
-          ? (String(updates.title).trim().slice(0, 60) || 'Daily Balance')
-          : state.config.title;
         const nextUnit = updates.unit !== undefined
           ? String(updates.unit).trim().slice(0, 16)
           : state.config.unit;
@@ -1426,7 +1127,6 @@
         state = {
           version: SCHEMA_VERSION,
           config: {
-            title: nextTitle,
             unit: nextUnit,
             dailyIncrement: nextIncrement,
             allowNegative: nextAllowNegative,
@@ -1443,15 +1143,6 @@
         return typeof structuredClone === 'function'
           ? structuredClone(targetState)
           : JSON.parse(JSON.stringify(targetState));
-      }
-
-      function setBalance(newBalance, todayStr = getLocalDateString()) {
-        if (newBalance === undefined || newBalance === null || String(newBalance).trim() === '') {
-          throw new Error('Enter a balance amount.');
-        }
-        const previousState = cloneState(state);
-        updateSettings({ overrideBalance: newBalance }, todayStr);
-        return { previousState, state };
       }
 
       // ---------------------------------------------------------------
@@ -1476,9 +1167,9 @@
         });
       }
 
-      function formatValue(num, unit, { showPlus = false } = {}) {
+      function formatValue(num, unit) {
         const value = roundNumber(num);
-        const sign = value < 0 ? '-' : (showPlus ? '+' : '');
+        const sign = value < 0 ? '-' : '';
         const numText = formatNumber(value);
         if (!unit) return `${sign}${numText}`;
         if (PREFIX_UNITS.has(unit)) {
@@ -1506,39 +1197,14 @@
         return `${datePart}, ${timePart}`;
       }
 
-      function getPresetAmounts(dailyIncrement) {
-        const base = [1, 5, 10];
-        if (dailyIncrement > 0 && !base.includes(dailyIncrement)) {
-          if (dailyIncrement > 10 && dailyIncrement <= 10000) {
-            return [1, 5, 10, dailyIncrement];
-          }
-        }
-        return base;
-      }
-
       // ---------------------------------------------------------------
       // Phase 2: Mobile-First UI & Event Wiring
       // ---------------------------------------------------------------
 
       const dom = {
-        appTitle: document.getElementById('app-title'),
-        offlinePill: document.getElementById('offline-pill'),
-        ratePill: document.getElementById('rate-pill'),
         balanceReadout: document.getElementById('balance-readout'),
-        openSetBalanceBtn: document.getElementById('open-set-balance-btn'),
-        breakdownSubtitle: document.getElementById('breakdown-subtitle'),
-        setBalanceModal: document.getElementById('set-balance-modal'),
-        closeSetBalanceBtn: document.getElementById('close-set-balance-btn'),
-        setBalanceForm: document.getElementById('set-balance-form'),
-        setBalanceInput: document.getElementById('set-balance-input'),
-        setBalanceSignBtn: document.getElementById('set-balance-sign-btn'),
-        setBalanceCurrentHint: document.getElementById('set-balance-current-hint'),
-        setBalanceError: document.getElementById('set-balance-error'),
-        resetZeroBtn: document.getElementById('reset-zero-btn'),
-        presetChips: document.getElementById('preset-chips'),
         subtractForm: document.getElementById('subtract-form'),
         amountInput: document.getElementById('amount-input'),
-        noteInput: document.getElementById('note-input'),
         subtractError: document.getElementById('subtract-error'),
         entryCount: document.getElementById('entry-count'),
         entriesList: document.getElementById('entries-list'),
@@ -1550,7 +1216,6 @@
         closeSettingsBtn: document.getElementById('close-settings-btn'),
         settingsModal: document.getElementById('settings-modal'),
         settingsForm: document.getElementById('settings-form'),
-        settingTitle: document.getElementById('setting-title'),
         settingUnit: document.getElementById('setting-unit'),
         settingIncrement: document.getElementById('setting-increment'),
         settingAllowNegative: document.getElementById('setting-allow-negative'),
@@ -1624,18 +1289,9 @@
         const li = document.createElement('li');
         li.className = 'entry-item';
 
-        const meta = document.createElement('div');
-        meta.className = 'entry-meta';
-
-        const noteEl = document.createElement('span');
-        noteEl.className = entry.note ? 'entry-note' : 'entry-note is-placeholder';
-        noteEl.textContent = entry.note || 'Deduction';
-
         const timeEl = document.createElement('span');
         timeEl.className = 'entry-time';
         timeEl.textContent = formatTimestamp(entry.timestamp);
-
-        meta.append(noteEl, timeEl);
 
         const right = document.createElement('div');
         right.className = 'entry-right';
@@ -1649,7 +1305,7 @@
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'delete-btn';
-          delBtn.setAttribute('aria-label', `Delete ${entry.note || 'entry'} of ${formatValue(entry.amount, unit)}`);
+          delBtn.setAttribute('aria-label', `Delete entry of ${formatValue(entry.amount, unit)}`);
           delBtn.dataset.entryId = entry.id;
           delBtn.innerHTML =
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1661,52 +1317,20 @@
           right.append(delBtn);
         }
 
-        li.append(meta, right);
+        li.append(timeEl, right);
         return li;
       }
 
       function render() {
         const todayStr = getLocalDateString();
         lastRenderedDate = todayStr;
-        const { unit, title, dailyIncrement } = state.config;
-        const { currentBalance, elapsedDays, accruedTotal, spentTotal } = computeBalance(state, todayStr);
-
-        // Header & document title
-        if (dom.appTitle) dom.appTitle.textContent = title;
-        document.title = title;
+        const { unit } = state.config;
+        const { currentBalance } = computeBalance(state, todayStr);
 
         // Hero Card
-        if (dom.ratePill) {
-          dom.ratePill.textContent = `${formatValue(dailyIncrement, unit, { showPlus: true })} / day`;
-        }
         if (dom.balanceReadout) {
           dom.balanceReadout.textContent = formatValue(currentBalance, unit);
           dom.balanceReadout.classList.toggle('is-negative', currentBalance < 0);
-        }
-
-        if (dom.breakdownSubtitle) {
-          const dayLabel = elapsedDays === 1 ? '1 day' : `${elapsedDays} days`;
-          const parts = [];
-          if (state.anchor.baseBalance !== 0) {
-            parts.push(`Base ${formatValue(state.anchor.baseBalance, unit)}`);
-          }
-          parts.push(`${formatValue(accruedTotal, unit, { showPlus: true })} accrued over ${dayLabel}`);
-          parts.push(`${formatValue(-spentTotal, unit)} spent`);
-          dom.breakdownSubtitle.textContent = parts.join(' · ');
-        }
-
-        // Preset chips
-        if (dom.presetChips) {
-          const presets = getPresetAmounts(dailyIncrement);
-          dom.presetChips.innerHTML = '';
-          for (const amount of presets) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'preset-chip';
-            btn.dataset.presetAmount = String(amount);
-            btn.textContent = formatValue(-amount, unit);
-            dom.presetChips.append(btn);
-          }
         }
 
         // Active entries list (reverse-chronological)
@@ -1761,18 +1385,13 @@
         }
       }
 
-      function updateOnlineStatus() {
-        dom.offlinePill?.classList.toggle('visible', !navigator.onLine);
-      }
-
       // Quick-subtract form submit
       dom.subtractForm?.addEventListener('submit', (event) => {
         event.preventDefault();
         setInlineError(dom.subtractError, '');
         try {
-          const entry = addEntry(dom.amountInput?.value ?? '', dom.noteInput?.value ?? '');
+          const entry = addEntry(dom.amountInput?.value ?? '');
           if (dom.amountInput) dom.amountInput.value = '';
-          if (dom.noteInput) dom.noteInput.value = '';
           render();
           showToast(
             `Subtracted ${formatValue(entry.amount, state.config.unit)}`,
@@ -1792,29 +1411,6 @@
         setInlineError(dom.subtractError, '');
       });
 
-      // Preset chips one-tap logging
-      dom.presetChips?.addEventListener('click', (event) => {
-        const chip = event.target.closest('button[data-preset-amount]');
-        if (!chip) return;
-        setInlineError(dom.subtractError, '');
-        const amount = Number(chip.dataset.presetAmount);
-        try {
-          const entry = addEntry(amount, dom.noteInput?.value ?? '');
-          if (dom.noteInput) dom.noteInput.value = '';
-          render();
-          showToast(
-            `Subtracted ${formatValue(entry.amount, state.config.unit)}`,
-            'Undo',
-            () => {
-              deleteEntry(entry.id);
-              render();
-            }
-          );
-        } catch (err) {
-          setInlineError(dom.subtractError, err.message);
-        }
-      });
-
       // Delete entry with Undo toast
       dom.entriesList?.addEventListener('click', (event) => {
         const btn = event.target.closest('button[data-entry-id]');
@@ -1832,100 +1428,10 @@
         );
       });
 
-      // Set Balance Modal
-      function openSetBalanceModal() {
-        if (!dom.setBalanceModal) return;
-        const { currentBalance } = computeBalance(state);
-        if (dom.setBalanceInput) {
-          dom.setBalanceInput.value = '';
-          dom.setBalanceInput.placeholder = String(currentBalance);
-        }
-        if (dom.setBalanceSignBtn) {
-          dom.setBalanceSignBtn.hidden = !state.config.allowNegative;
-        }
-        if (dom.setBalanceCurrentHint) {
-          dom.setBalanceCurrentHint.textContent =
-            `Current balance: ${formatValue(currentBalance, state.config.unit)}`;
-        }
-        setInlineError(dom.setBalanceError, '');
-
-        dom.setBalanceModal.hidden = false;
-        requestAnimationFrame(() => {
-          dom.setBalanceModal.classList.add('open');
-          dom.setBalanceInput?.focus();
-        });
-      }
-
-      function closeSetBalanceModal() {
-        if (!dom.setBalanceModal) return;
-        dom.setBalanceModal.classList.remove('open');
-        setTimeout(() => {
-          if (!dom.setBalanceModal.classList.contains('open')) {
-            dom.setBalanceModal.hidden = true;
-          }
-        }, 210);
-      }
-
-      function applySetBalance(rawValue) {
-        setInlineError(dom.setBalanceError, '');
-        try {
-          const { previousState } = setBalance(rawValue);
-          const { currentBalance } = computeBalance(state);
-          render();
-          closeSetBalanceModal();
-          showToast(
-            `Balance set to ${formatValue(currentBalance, state.config.unit)}`,
-            'Undo',
-            () => {
-              state = previousState;
-              saveState(state);
-              render();
-            }
-          );
-        } catch (err) {
-          setInlineError(dom.setBalanceError, err.message);
-          dom.setBalanceInput?.focus();
-        }
-      }
-
-      dom.openSetBalanceBtn?.addEventListener('click', openSetBalanceModal);
-      dom.closeSetBalanceBtn?.addEventListener('click', closeSetBalanceModal);
-      dom.setBalanceModal?.addEventListener('click', (event) => {
-        if (event.target === dom.setBalanceModal) {
-          closeSetBalanceModal();
-        }
-      });
-
-      dom.setBalanceSignBtn?.addEventListener('click', () => {
-        if (!dom.setBalanceInput) return;
-        const current = dom.setBalanceInput.value.trim();
-        if (current.startsWith('-')) {
-          dom.setBalanceInput.value = current.slice(1);
-        } else {
-          dom.setBalanceInput.value = `-${current}`;
-        }
-        setInlineError(dom.setBalanceError, '');
-        dom.setBalanceInput.focus();
-      });
-
-      dom.setBalanceInput?.addEventListener('input', () => {
-        setInlineError(dom.setBalanceError, '');
-      });
-
-      dom.resetZeroBtn?.addEventListener('click', () => {
-        applySetBalance(0);
-      });
-
-      dom.setBalanceForm?.addEventListener('submit', (event) => {
-        event.preventDefault();
-        applySetBalance(dom.setBalanceInput?.value ?? '');
-      });
-
       // Settings Modal
       function openSettingsModal() {
         if (!dom.settingsModal) return;
         const { unit } = state.config;
-        if (dom.settingTitle) dom.settingTitle.value = state.config.title;
         if (dom.settingUnit) dom.settingUnit.value = state.config.unit;
         if (dom.settingIncrement) dom.settingIncrement.value = String(state.config.dailyIncrement);
         if (dom.settingAllowNegative) dom.settingAllowNegative.checked = state.config.allowNegative;
@@ -1963,9 +1469,7 @@
       });
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
-        if (dom.setBalanceModal?.classList.contains('open')) {
-          closeSetBalanceModal();
-        } else if (dom.settingsModal?.classList.contains('open')) {
+        if (dom.settingsModal?.classList.contains('open')) {
           closeSettingsModal();
         }
       });
@@ -1975,7 +1479,6 @@
         setInlineError(dom.settingsError, '');
         try {
           updateSettings({
-            title: dom.settingTitle?.value,
             unit: dom.settingUnit?.value,
             dailyIncrement: dom.settingIncrement?.value,
             allowNegative: dom.settingAllowNegative?.checked,
@@ -2074,8 +1577,6 @@
         }
       });
       window.addEventListener('focus', checkDateRollover);
-      window.addEventListener('online', updateOnlineStatus);
-      window.addEventListener('offline', updateOnlineStatus);
       setInterval(checkDateRollover, 60000);
 
       // Phase 3: Service Worker registration (network-first cache-safe updates)
@@ -2088,7 +1589,6 @@
       }
 
       // Initial render
-      updateOnlineStatus();
       render();
       dom.amountInput?.focus({ preventScroll: true });
 
@@ -2108,7 +1608,6 @@
         deleteEntry,
         restoreEntry,
         updateSettings,
-        setBalance,
         getState: () => cloneState(state),
         render,
       });
