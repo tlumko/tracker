@@ -875,7 +875,7 @@
     </section>
 
     <section class="card subtract-card" aria-label="Log deduction">
-      <div class="chips-row" id="preset-chips" aria-label="Quick subtract presets"></div>
+      <!-- <div class="chips-row" id="preset-chips" aria-label="Quick subtract presets"></div> -->
       <form class="subtract-form" id="subtract-form" novalidate>
         <div class="input-row">
           <label class="sr-only" for="amount-input">Amount to subtract</label>
@@ -1037,7 +1037,7 @@
         </section>
 
         <div class="modal-footer-meta">
-          <span id="app-version-label">v1.1.1</span>
+          <span id="app-version-label">v1.1.2</span>
           <span id="storage-status-label">Stored locally</span>
         </div>
       </div>
@@ -1056,7 +1056,7 @@
 
       const STORAGE_KEY = 'balance_tracker_v1';
       const SCHEMA_VERSION = 1;
-      const APP_VERSION = 'v1.1.1';
+      const APP_VERSION = 'v1.1.2';
       const MS_PER_DAY = 86400000;
       const PREFIX_UNITS = new Set(['$', '€', '£', '¥', '₹', '₩', '¢', '₪', '฿', '₫', '₱', '₴', '₺']);
 
@@ -1573,17 +1573,20 @@
       let toastActionHandler = null;
 
       function showToast(message, actionLabel = null, onAction = null, durationMs = 4500) {
+        if (!dom.toast || !dom.toastMessage) return;
         if (toastTimer) {
           clearTimeout(toastTimer);
           toastTimer = null;
         }
         dom.toastMessage.textContent = message;
         toastActionHandler = onAction;
-        if (actionLabel && typeof onAction === 'function') {
-          dom.toastActionBtn.textContent = actionLabel;
-          dom.toastActionBtn.hidden = false;
-        } else {
-          dom.toastActionBtn.hidden = true;
+        if (dom.toastActionBtn) {
+          if (actionLabel && typeof onAction === 'function') {
+            dom.toastActionBtn.textContent = actionLabel;
+            dom.toastActionBtn.hidden = false;
+          } else {
+            dom.toastActionBtn.hidden = true;
+          }
         }
         dom.toast.classList.add('visible');
         toastTimer = setTimeout(() => {
@@ -1592,7 +1595,7 @@
       }
 
       function hideToast() {
-        dom.toast.classList.remove('visible');
+        dom.toast?.classList.remove('visible');
         toastActionHandler = null;
         if (toastTimer) {
           clearTimeout(toastTimer);
@@ -1600,13 +1603,14 @@
         }
       }
 
-      dom.toastActionBtn.addEventListener('click', () => {
+      dom.toastActionBtn?.addEventListener('click', () => {
         const fn = toastActionHandler;
         hideToast();
         if (typeof fn === 'function') fn();
       });
 
       function setInlineError(el, message) {
+        if (!el) return;
         if (message) {
           el.textContent = message;
           el.classList.add('visible');
@@ -1668,87 +1672,107 @@
         const { currentBalance, elapsedDays, accruedTotal, spentTotal } = computeBalance(state, todayStr);
 
         // Header & document title
-        dom.appTitle.textContent = title;
+        if (dom.appTitle) dom.appTitle.textContent = title;
         document.title = title;
 
         // Hero Card
-        dom.ratePill.textContent = `${formatValue(dailyIncrement, unit, { showPlus: true })} / day`;
-        dom.balanceReadout.textContent = formatValue(currentBalance, unit);
-        dom.balanceReadout.classList.toggle('is-negative', currentBalance < 0);
-
-        const dayLabel = elapsedDays === 1 ? '1 day' : `${elapsedDays} days`;
-        const parts = [];
-        if (state.anchor.baseBalance !== 0) {
-          parts.push(`Base ${formatValue(state.anchor.baseBalance, unit)}`);
+        if (dom.ratePill) {
+          dom.ratePill.textContent = `${formatValue(dailyIncrement, unit, { showPlus: true })} / day`;
         }
-        parts.push(`${formatValue(accruedTotal, unit, { showPlus: true })} accrued over ${dayLabel}`);
-        parts.push(`${formatValue(-spentTotal, unit)} spent`);
-        dom.breakdownSubtitle.textContent = parts.join(' · ');
+        if (dom.balanceReadout) {
+          dom.balanceReadout.textContent = formatValue(currentBalance, unit);
+          dom.balanceReadout.classList.toggle('is-negative', currentBalance < 0);
+        }
+
+        if (dom.breakdownSubtitle) {
+          const dayLabel = elapsedDays === 1 ? '1 day' : `${elapsedDays} days`;
+          const parts = [];
+          if (state.anchor.baseBalance !== 0) {
+            parts.push(`Base ${formatValue(state.anchor.baseBalance, unit)}`);
+          }
+          parts.push(`${formatValue(accruedTotal, unit, { showPlus: true })} accrued over ${dayLabel}`);
+          parts.push(`${formatValue(-spentTotal, unit)} spent`);
+          dom.breakdownSubtitle.textContent = parts.join(' · ');
+        }
 
         // Preset chips
-        const presets = getPresetAmounts(dailyIncrement);
-        dom.presetChips.innerHTML = '';
-        for (const amount of presets) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'preset-chip';
-          btn.dataset.presetAmount = String(amount);
-          btn.textContent = formatValue(-amount, unit);
-          dom.presetChips.append(btn);
+        if (dom.presetChips) {
+          const presets = getPresetAmounts(dailyIncrement);
+          dom.presetChips.innerHTML = '';
+          for (const amount of presets) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-chip';
+            btn.dataset.presetAmount = String(amount);
+            btn.textContent = formatValue(-amount, unit);
+            dom.presetChips.append(btn);
+          }
         }
 
         // Active entries list (reverse-chronological)
         const activeCount = state.entries.length;
-        dom.entryCount.textContent = activeCount === 1 ? '1 entry' : `${activeCount} entries`;
-        dom.entriesList.innerHTML = '';
+        if (dom.entryCount) {
+          dom.entryCount.textContent = activeCount === 1 ? '1 entry' : `${activeCount} entries`;
+        }
+        if (dom.entriesList) {
+          dom.entriesList.innerHTML = '';
 
-        if (activeCount === 0) {
-          dom.emptyState.hidden = false;
-        } else {
-          dom.emptyState.hidden = true;
-          const reversed = state.entries.slice().reverse();
-          const frag = document.createDocumentFragment();
-          for (const entry of reversed) {
-            frag.append(buildEntryElement(entry, unit, { deletable: true }));
+          if (activeCount === 0) {
+            if (dom.emptyState) dom.emptyState.hidden = false;
+          } else {
+            if (dom.emptyState) dom.emptyState.hidden = true;
+            const reversed = state.entries.slice().reverse();
+            const frag = document.createDocumentFragment();
+            for (const entry of reversed) {
+              frag.append(buildEntryElement(entry, unit, { deletable: true }));
+            }
+            dom.entriesList.append(frag);
           }
-          dom.entriesList.append(frag);
         }
 
         // Archived history
-        const archivedCount = state.archivedEntries.length;
-        if (archivedCount > 0) {
-          dom.archivedDetails.hidden = false;
-          dom.archivedSummaryLabel.textContent = `Archived History (${archivedCount})`;
-          dom.archivedList.innerHTML = '';
-          const frag = document.createDocumentFragment();
-          for (const entry of state.archivedEntries.slice().reverse()) {
-            frag.append(buildEntryElement(entry, unit, { deletable: false }));
+        if (dom.archivedDetails) {
+          const archivedCount = state.archivedEntries.length;
+          if (archivedCount > 0) {
+            dom.archivedDetails.hidden = false;
+            if (dom.archivedSummaryLabel) {
+              dom.archivedSummaryLabel.textContent = `Archived History (${archivedCount})`;
+            }
+            if (dom.archivedList) {
+              dom.archivedList.innerHTML = '';
+              const frag = document.createDocumentFragment();
+              for (const entry of state.archivedEntries.slice().reverse()) {
+                frag.append(buildEntryElement(entry, unit, { deletable: false }));
+              }
+              dom.archivedList.append(frag);
+            }
+          } else {
+            dom.archivedDetails.hidden = true;
+            dom.archivedDetails.open = false;
           }
-          dom.archivedList.append(frag);
-        } else {
-          dom.archivedDetails.hidden = true;
-          dom.archivedDetails.open = false;
         }
 
         // Footer version & storage state
-        dom.appVersionLabel.textContent = APP_VERSION;
-        dom.storageStatusLabel.textContent = storageAvailable
-          ? 'Saved in localStorage'
-          : 'Storage unavailable';
+        if (dom.appVersionLabel) dom.appVersionLabel.textContent = APP_VERSION;
+        if (dom.storageStatusLabel) {
+          dom.storageStatusLabel.textContent = storageAvailable
+            ? 'Saved in localStorage'
+            : 'Storage unavailable';
+        }
       }
 
       function updateOnlineStatus() {
-        dom.offlinePill.classList.toggle('visible', !navigator.onLine);
+        dom.offlinePill?.classList.toggle('visible', !navigator.onLine);
       }
 
       // Quick-subtract form submit
-      dom.subtractForm.addEventListener('submit', (event) => {
+      dom.subtractForm?.addEventListener('submit', (event) => {
         event.preventDefault();
         setInlineError(dom.subtractError, '');
         try {
-          const entry = addEntry(dom.amountInput.value, dom.noteInput.value);
-          dom.amountInput.value = '';
-          dom.noteInput.value = '';
+          const entry = addEntry(dom.amountInput?.value ?? '', dom.noteInput?.value ?? '');
+          if (dom.amountInput) dom.amountInput.value = '';
+          if (dom.noteInput) dom.noteInput.value = '';
           render();
           showToast(
             `Subtracted ${formatValue(entry.amount, state.config.unit)}`,
@@ -1760,23 +1784,23 @@
           );
         } catch (err) {
           setInlineError(dom.subtractError, err.message);
-          dom.amountInput.focus();
+          dom.amountInput?.focus();
         }
       });
 
-      dom.amountInput.addEventListener('input', () => {
+      dom.amountInput?.addEventListener('input', () => {
         setInlineError(dom.subtractError, '');
       });
 
       // Preset chips one-tap logging
-      dom.presetChips.addEventListener('click', (event) => {
+      dom.presetChips?.addEventListener('click', (event) => {
         const chip = event.target.closest('button[data-preset-amount]');
         if (!chip) return;
         setInlineError(dom.subtractError, '');
         const amount = Number(chip.dataset.presetAmount);
         try {
-          const entry = addEntry(amount, dom.noteInput.value);
-          dom.noteInput.value = '';
+          const entry = addEntry(amount, dom.noteInput?.value ?? '');
+          if (dom.noteInput) dom.noteInput.value = '';
           render();
           showToast(
             `Subtracted ${formatValue(entry.amount, state.config.unit)}`,
@@ -1792,7 +1816,7 @@
       });
 
       // Delete entry with Undo toast
-      dom.entriesList.addEventListener('click', (event) => {
+      dom.entriesList?.addEventListener('click', (event) => {
         const btn = event.target.closest('button[data-entry-id]');
         if (!btn) return;
         const removed = deleteEntry(btn.dataset.entryId);
@@ -1810,22 +1834,30 @@
 
       // Set Balance Modal
       function openSetBalanceModal() {
+        if (!dom.setBalanceModal) return;
         const { currentBalance } = computeBalance(state);
-        dom.setBalanceInput.value = '';
-        dom.setBalanceInput.placeholder = String(currentBalance);
-        dom.setBalanceSignBtn.hidden = !state.config.allowNegative;
-        dom.setBalanceCurrentHint.textContent =
-          `Current balance: ${formatValue(currentBalance, state.config.unit)}`;
+        if (dom.setBalanceInput) {
+          dom.setBalanceInput.value = '';
+          dom.setBalanceInput.placeholder = String(currentBalance);
+        }
+        if (dom.setBalanceSignBtn) {
+          dom.setBalanceSignBtn.hidden = !state.config.allowNegative;
+        }
+        if (dom.setBalanceCurrentHint) {
+          dom.setBalanceCurrentHint.textContent =
+            `Current balance: ${formatValue(currentBalance, state.config.unit)}`;
+        }
         setInlineError(dom.setBalanceError, '');
 
         dom.setBalanceModal.hidden = false;
         requestAnimationFrame(() => {
           dom.setBalanceModal.classList.add('open');
-          dom.setBalanceInput.focus();
+          dom.setBalanceInput?.focus();
         });
       }
 
       function closeSetBalanceModal() {
+        if (!dom.setBalanceModal) return;
         dom.setBalanceModal.classList.remove('open');
         setTimeout(() => {
           if (!dom.setBalanceModal.classList.contains('open')) {
@@ -1852,19 +1884,20 @@
           );
         } catch (err) {
           setInlineError(dom.setBalanceError, err.message);
-          dom.setBalanceInput.focus();
+          dom.setBalanceInput?.focus();
         }
       }
 
-      dom.openSetBalanceBtn.addEventListener('click', openSetBalanceModal);
-      dom.closeSetBalanceBtn.addEventListener('click', closeSetBalanceModal);
-      dom.setBalanceModal.addEventListener('click', (event) => {
+      dom.openSetBalanceBtn?.addEventListener('click', openSetBalanceModal);
+      dom.closeSetBalanceBtn?.addEventListener('click', closeSetBalanceModal);
+      dom.setBalanceModal?.addEventListener('click', (event) => {
         if (event.target === dom.setBalanceModal) {
           closeSetBalanceModal();
         }
       });
 
-      dom.setBalanceSignBtn.addEventListener('click', () => {
+      dom.setBalanceSignBtn?.addEventListener('click', () => {
+        if (!dom.setBalanceInput) return;
         const current = dom.setBalanceInput.value.trim();
         if (current.startsWith('-')) {
           dom.setBalanceInput.value = current.slice(1);
@@ -1875,30 +1908,33 @@
         dom.setBalanceInput.focus();
       });
 
-      dom.setBalanceInput.addEventListener('input', () => {
+      dom.setBalanceInput?.addEventListener('input', () => {
         setInlineError(dom.setBalanceError, '');
       });
 
-      dom.resetZeroBtn.addEventListener('click', () => {
+      dom.resetZeroBtn?.addEventListener('click', () => {
         applySetBalance(0);
       });
 
-      dom.setBalanceForm.addEventListener('submit', (event) => {
+      dom.setBalanceForm?.addEventListener('submit', (event) => {
         event.preventDefault();
-        applySetBalance(dom.setBalanceInput.value);
+        applySetBalance(dom.setBalanceInput?.value ?? '');
       });
 
       // Settings Modal
       function openSettingsModal() {
+        if (!dom.settingsModal) return;
         const { unit } = state.config;
-        dom.settingTitle.value = state.config.title;
-        dom.settingUnit.value = state.config.unit;
-        dom.settingIncrement.value = String(state.config.dailyIncrement);
-        dom.settingAllowNegative.checked = state.config.allowNegative;
-        dom.settingOverride.value = '';
-        dom.settingAnchorDate.value = state.anchor.date;
-        dom.anchorSummaryHint.textContent =
-          `Current anchor: ${state.anchor.date} with base balance ${formatValue(state.anchor.baseBalance, unit)}.`;
+        if (dom.settingTitle) dom.settingTitle.value = state.config.title;
+        if (dom.settingUnit) dom.settingUnit.value = state.config.unit;
+        if (dom.settingIncrement) dom.settingIncrement.value = String(state.config.dailyIncrement);
+        if (dom.settingAllowNegative) dom.settingAllowNegative.checked = state.config.allowNegative;
+        if (dom.settingOverride) dom.settingOverride.value = '';
+        if (dom.settingAnchorDate) dom.settingAnchorDate.value = state.anchor.date;
+        if (dom.anchorSummaryHint) {
+          dom.anchorSummaryHint.textContent =
+            `Current anchor: ${state.anchor.date} with base balance ${formatValue(state.anchor.baseBalance, unit)}.`;
+        }
         setInlineError(dom.settingsError, '');
         setInlineError(dom.importError, '');
 
@@ -1909,6 +1945,7 @@
       }
 
       function closeSettingsModal() {
+        if (!dom.settingsModal) return;
         dom.settingsModal.classList.remove('open');
         setTimeout(() => {
           if (!dom.settingsModal.classList.contains('open')) {
@@ -1917,33 +1954,33 @@
         }, 210);
       }
 
-      dom.openSettingsBtn.addEventListener('click', openSettingsModal);
-      dom.closeSettingsBtn.addEventListener('click', closeSettingsModal);
-      dom.settingsModal.addEventListener('click', (event) => {
+      dom.openSettingsBtn?.addEventListener('click', openSettingsModal);
+      dom.closeSettingsBtn?.addEventListener('click', closeSettingsModal);
+      dom.settingsModal?.addEventListener('click', (event) => {
         if (event.target === dom.settingsModal) {
           closeSettingsModal();
         }
       });
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
-        if (dom.setBalanceModal.classList.contains('open')) {
+        if (dom.setBalanceModal?.classList.contains('open')) {
           closeSetBalanceModal();
-        } else if (dom.settingsModal.classList.contains('open')) {
+        } else if (dom.settingsModal?.classList.contains('open')) {
           closeSettingsModal();
         }
       });
 
-      dom.settingsForm.addEventListener('submit', (event) => {
+      dom.settingsForm?.addEventListener('submit', (event) => {
         event.preventDefault();
         setInlineError(dom.settingsError, '');
         try {
           updateSettings({
-            title: dom.settingTitle.value,
-            unit: dom.settingUnit.value,
-            dailyIncrement: dom.settingIncrement.value,
-            allowNegative: dom.settingAllowNegative.checked,
-            overrideBalance: dom.settingOverride.value,
-            anchorDate: dom.settingAnchorDate.value,
+            title: dom.settingTitle?.value,
+            unit: dom.settingUnit?.value,
+            dailyIncrement: dom.settingIncrement?.value,
+            allowNegative: dom.settingAllowNegative?.checked,
+            overrideBalance: dom.settingOverride?.value,
+            anchorDate: dom.settingAnchorDate?.value,
           });
           render();
           closeSettingsModal();
@@ -1954,7 +1991,7 @@
       });
 
       // Export JSON (file download)
-      dom.exportJsonBtn.addEventListener('click', () => {
+      dom.exportJsonBtn?.addEventListener('click', () => {
         const json = JSON.stringify(state, null, 2);
         const filename = `balance-backup-${getLocalDateString()}.json`;
         try {
@@ -1993,7 +2030,7 @@
         if (!ok) throw new Error('Clipboard copy failed');
       }
 
-      dom.copyJsonBtn.addEventListener('click', async () => {
+      dom.copyJsonBtn?.addEventListener('click', async () => {
         setInlineError(dom.importError, '');
         try {
           await copyTextToClipboard(JSON.stringify(state, null, 2));
@@ -2004,7 +2041,7 @@
       });
 
       // Import JSON with strict schema validation
-      dom.importJsonInput.addEventListener('change', async (event) => {
+      dom.importJsonInput?.addEventListener('change', async (event) => {
         setInlineError(dom.importError, '');
         const file = event.target.files && event.target.files[0];
         event.target.value = '';
@@ -2053,7 +2090,7 @@
       // Initial render
       updateOnlineStatus();
       render();
-      dom.amountInput.focus({ preventScroll: true });
+      dom.amountInput?.focus({ preventScroll: true });
 
       // Public API for console verification & automated tests
       window.BalanceTracker = Object.freeze({
