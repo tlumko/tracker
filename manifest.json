@@ -1,0 +1,25 @@
+{
+  "name": "Daily Balance",
+  "short_name": "Balance",
+  "description": "Zero-dependency offline daily accruing balance tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f6f8",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111827'/%3E%3Ccircle cx='256' cy='256' r='164' fill='none' stroke='%2310b981' stroke-width='28'/%3E%3Cpath d='M256 156v200M186 226h140M186 286h140' stroke='%23ffffff' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23111827'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%2310b981' stroke-width='28'/%3E%3Cpath d='M256 168v176M196 228h120M196 284h120' stroke='%23ffffff' stroke-width='26' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

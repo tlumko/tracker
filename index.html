@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Daily Balance">
+  <meta name="description" content="Zero-dependency offline daily accruing balance tracker.">
+  <title>Daily Balance</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111827'/%3E%3Ccircle cx='256' cy='256' r='164' fill='none' stroke='%2310b981' stroke-width='28'/%3E%3Cpath d='M256 156v200M186 226h140M186 286h140' stroke='%23ffffff' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23111827'/%3E%3Ccircle cx='256' cy='256' r='164' fill='none' stroke='%2310b981' stroke-width='28'/%3E%3Cpath d='M256 156v200M186 226h140M186 286h140' stroke='%23ffffff' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #eef2f6;
+      --text: #111827;
+      --text-muted: #5b6472;
+      --border: #dde3ea;
+      --accent: #0f766e;
+      --accent-hover: #0d625c;
+      --accent-soft: rgba(15, 118, 110, 0.11);
+      --positive: #047857;
+      --negative: #dc2626;
+      --negative-soft: rgba(220, 38, 38, 0.1);
+      --chip-bg: #eef2f6;
+      --chip-active: #dce4ec;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --backdrop: rgba(15, 23, 42, 0.48);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-subtle: #1f2630;
+        --text: #f3f4f6;
+        --text-muted: #9aa4b2;
+        --border: #2a3340;
+        --accent: #10b981;
+        --accent-hover: #059669;
+        --accent-soft: rgba(16, 185, 129, 0.16);
+        --positive: #34d399;
+        --negative: #f87171;
+        --negative-soft: rgba(248, 113, 113, 0.15);
+        --chip-bg: #212834;
+        --chip-active: #2e3748;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+        --backdrop: rgba(0, 0, 0, 0.65);
+        color-scheme: dark;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+    }
+
+    body {
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .offline-pill {
+      display: none;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .offline-pill.visible {
+      display: inline-flex;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero Balance Card */
+    .hero-card {
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--positive);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .balance-readout {
+      margin: 0;
+      font-size: clamp(2.5rem, 11vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+      color: var(--text);
+      transition: color 0.18s ease;
+    }
+
+    .balance-readout.is-negative {
+      color: var(--negative);
+    }
+
+    .breakdown-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+    }
+
+    /* Quick-Subtract Form Card */
+    .subtract-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chips-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+      gap: 8px;
+    }
+
+    .preset-chip {
+      min-height: 48px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--chip-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+    }
+
+    .preset-chip:hover {
+      background: var(--chip-active);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.96);
+    }
+
+    .subtract-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      appearance: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .amount-input {
+      min-height: 54px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.985);
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--chip-active);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .form-error {
+      display: none;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--negative-soft);
+      color: var(--negative);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* Recent Entries Section */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .entry-count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entries-card {
+      overflow: hidden;
+    }
+
+    .entries-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 8px 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .entry-item:last-child {
+      border-bottom: none;
+    }
+
+    .entry-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .entry-note {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-note.is-placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .entry-time {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .entry-amount {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--negative);
+      padding-right: 4px;
+    }
+
+    .delete-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .delete-btn:hover {
+      background: var(--negative-soft);
+      color: var(--negative);
+    }
+
+    .empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Archived History */
+    .archived-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .archived-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .archived-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .archived-list {
+      border-top: 1px solid var(--border);
+    }
+
+    .archived-list .entry-item {
+      padding-right: 16px;
+      opacity: 0.78;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--backdrop);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92dvh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(24px);
+      transition: transform 0.22s ease;
+      overflow: hidden;
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-sheet {
+        border-radius: 22px;
+        max-height: 88dvh;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 12px 12px 20px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px 20px max(24px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .settings-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-hint {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .portability-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .portability-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .file-input-label {
+      grid-column: 1 / -1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .modal-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 120%);
+      z-index: 200;
+      width: min(calc(100% - 32px), 448px);
+      min-height: 52px;
+      padding: 6px 8px 6px 16px;
+      border-radius: var(--radius-md);
+      background: #111827;
+      color: #f9fafb;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .toast {
+        background: #27303f;
+        border: 1px solid var(--border);
+      }
+    }
+
+    .toast.visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-action {
+      min-height: 48px;
+      min-width: 64px;
+      padding: 0 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: #34d399;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toast-action:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <div class="header-title-wrap">
+        <h1 class="app-title" id="app-title">Daily Balance</h1>
+        <span class="offline-pill" id="offline-pill" aria-live="polite">Offline</span>
+      </div>
+      <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Open settings" title="Settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <section class="card hero-card" aria-label="Current balance">
+      <div class="hero-top">
+        <span class="hero-label">Current Balance</span>
+        <span class="rate-pill" id="rate-pill">+10 / day</span>
+      </div>
+      <p class="balance-readout" id="balance-readout" aria-live="polite">0</p>
+      <p class="breakdown-subtitle" id="breakdown-subtitle">+0 accrued over 0 days · -0 spent</p>
+    </section>
+
+    <section class="card subtract-card" aria-label="Log deduction">
+      <div class="chips-row" id="preset-chips" aria-label="Quick subtract presets"></div>
+      <form class="subtract-form" id="subtract-form" novalidate>
+        <div class="input-row">
+          <label class="sr-only" for="amount-input">Amount to subtract</label>
+          <input
+            type="text"
+            id="amount-input"
+            class="field-input amount-input"
+            inputmode="decimal"
+            autocomplete="off"
+            enterkeyhint="done"
+            placeholder="0.00"
+            aria-label="Amount to subtract"
+          >
+          <label class="sr-only" for="note-input">Optional note</label>
+          <input
+            type="text"
+            id="note-input"
+            class="field-input"
+            maxlength="120"
+            autocomplete="off"
+            enterkeyhint="done"
+            placeholder="Note (optional, e.g. Coffee)"
+            aria-label="Optional note"
+          >
+        </div>
+        <p class="form-error" id="subtract-error" role="alert"></p>
+        <button type="submit" class="primary-btn" id="subtract-btn">Subtract</button>
+      </form>
+    </section>
+
+    <section aria-label="Recent entries">
+      <div class="section-header">
+        <h2 class="section-title">Recent Entries</h2>
+        <span class="entry-count" id="entry-count">0</span>
+      </div>
+      <div class="card entries-card" style="margin-top: 8px;">
+        <ul class="entries-list" id="entries-list"></ul>
+        <div class="empty-state" id="empty-state">No entries yet. Log a deduction above.</div>
+      </div>
+    </section>
+
+    <details class="archived-details" id="archived-details" hidden>
+      <summary class="archived-summary">
+        <span id="archived-summary-label">Archived History</span>
+        <span aria-hidden="true">▾</span>
+      </summary>
+      <ul class="entries-list archived-list" id="archived-list"></ul>
+    </details>
+  </main>
+
+  <!-- Settings & Data Portability Modal -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-modal-title">Settings</h2>
+        <button type="button" class="icon-btn" id="close-settings-btn" aria-label="Close settings">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="settings-form" id="settings-form" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="setting-title">Tracker Title</label>
+            <input type="text" id="setting-title" class="field-input" maxlength="60" placeholder="Daily Balance">
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="setting-unit">Unit Label</label>
+              <input type="text" id="setting-unit" class="field-input" maxlength="16" placeholder="$, pts, min">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="setting-increment">Daily Increment</label>
+              <input type="text" id="setting-increment" class="field-input" inputmode="decimal" autocomplete="off" placeholder="10">
+            </div>
+          </div>
+          <p class="field-hint">Changing the daily increment snapshots your current balance today so past days are never recalculated.</p>
+
+          <label class="toggle-row" for="setting-allow-negative">
+            <span class="field-label">Allow negative balance</span>
+            <input type="checkbox" id="setting-allow-negative">
+          </label>
+
+          <div class="field-group">
+            <label class="field-label" for="setting-override">Manual Balance Adjustment (optional)</label>
+            <input type="text" id="setting-override" class="field-input" inputmode="decimal" autocomplete="off" placeholder="Leave blank to keep current">
+            <p class="field-hint">Entering a value sets your balance immediately, resets the anchor to today, and archives prior entries.</p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="setting-anchor-date">Anchor Start Date</label>
+            <input type="date" id="setting-anchor-date" class="field-input">
+            <p class="field-hint" id="anchor-summary-hint"></p>
+          </div>
+
+          <p class="form-error" id="settings-error" role="alert"></p>
+          <button type="submit" class="primary-btn">Save Settings</button>
+        </form>
+
+        <div class="divider"></div>
+
+        <section class="portability-section" aria-label="Backup and restore">
+          <h3 class="section-title">Backup &amp; Restore</h3>
+          <div class="portability-actions">
+            <button type="button" class="secondary-btn" id="export-json-btn">Export JSON</button>
+            <button type="button" class="secondary-btn" id="copy-json-btn">Copy JSON</button>
+            <label class="secondary-btn file-input-label">
+              <span>Import JSON File</span>
+              <input type="file" id="import-json-input" class="file-input-hidden" accept="application/json,.json">
+            </label>
+          </div>
+          <p class="form-error" id="import-error" role="alert"></p>
+        </section>
+
+        <div class="modal-footer-meta">
+          <span id="app-version-label">v1.0.0</span>
+          <span id="storage-status-label">Stored locally</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Undo / Feedback Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button type="button" class="toast-action" id="toast-action-btn" hidden>Undo</button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'balance_tracker_v1';
+      const SCHEMA_VERSION = 1;
+      const APP_VERSION = 'v1.0.0';
+      const MS_PER_DAY = 86400000;
+      const PREFIX_UNITS = new Set(['$', '€', '£', '¥', '₹', '₩', '¢', '₪', '฿', '₫', '₱', '₴', '₺']);
+
+      // ---------------------------------------------------------------
+      // Phase 1: Core State & Math Engine
+      // ---------------------------------------------------------------
+
+      function roundNumber(value) {
+        const rounded = Math.round((value + Number.EPSILON) * 1e6) / 1e6;
+        return Object.is(rounded, -0) ? 0 : rounded;
+      }
+
+      function parseNumericInput(raw) {
+        if (typeof raw === 'number') {
+          return Number.isFinite(raw) ? raw : NaN;
+        }
+        if (typeof raw !== 'string') return NaN;
+        const normalized = raw.trim().replace(',', '.');
+        if (!normalized) return NaN;
+        if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(normalized)) return NaN;
+        const num = Number(normalized);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function isValidDateString(dateStr) {
+        if (typeof dateStr !== 'string') return false;
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+        if (!match) return false;
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const utc = new Date(Date.UTC(year, month - 1, day));
+        return (
+          utc.getUTCFullYear() === year &&
+          utc.getUTCMonth() === month - 1 &&
+          utc.getUTCDate() === day
+        );
+      }
+
+      /**
+       * Formats a Date object as local calendar date YYYY-MM-DD (never UTC).
+       */
+      function getLocalDateString(date = new Date()) {
+        const d = date instanceof Date ? date : new Date(date);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      /**
+       * Computes exact integer calendar-day difference between two YYYY-MM-DD local dates.
+       * Uses Date.UTC on parsed calendar components so DST transitions (23h / 25h local days)
+       * never cause off-by-one errors.
+       */
+      function calculateElapsedDays(anchorDateStr, todayDateStr) {
+        if (!isValidDateString(anchorDateStr) || !isValidDateString(todayDateStr)) {
+          throw new Error('Invalid date string. Expected YYYY-MM-DD.');
+        }
+        const [ay, am, ad] = anchorDateStr.split('-').map(Number);
+        const [ty, tm, td] = todayDateStr.split('-').map(Number);
+        const utcAnchor = Date.UTC(ay, am - 1, ad);
+        const utcToday = Date.UTC(ty, tm - 1, td);
+        return Math.round((utcToday - utcAnchor) / MS_PER_DAY);
+      }
+
+      function getDefaultState(todayStr = getLocalDateString()) {
+        return {
+          version: SCHEMA_VERSION,
+          config: {
+            title: 'Daily Balance',
+            unit: '',
+            dailyIncrement: 10,
+            allowNegative: true,
+          },
+          anchor: {
+            date: isValidDateString(todayStr) ? todayStr : getLocalDateString(),
+            baseBalance: 0,
+          },
+          entries: [],
+          archivedEntries: [],
+        };
+      }
+
+      function validateEntry(entry, label) {
+        if (!entry || typeof entry !== 'object') {
+          throw new Error(`Invalid ${label}: expected object.`);
+        }
+        if (typeof entry.id !== 'string' || !entry.id.trim()) {
+          throw new Error(`Invalid ${label}: missing id.`);
+        }
+        const amount = Number(entry.amount);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          throw new Error(`Invalid ${label}: amount must be a positive number.`);
+        }
+        const note = entry.note === undefined || entry.note === null ? '' : String(entry.note);
+        if (typeof entry.timestamp !== 'string' || Number.isNaN(Date.parse(entry.timestamp))) {
+          throw new Error(`Invalid ${label}: invalid timestamp.`);
+        }
+        return {
+          id: entry.id.trim(),
+          amount: roundNumber(amount),
+          note: note.slice(0, 120),
+          timestamp: entry.timestamp,
+        };
+      }
+
+      function validateState(raw) {
+        if (!raw || typeof raw !== 'object') {
+          throw new Error('State must be a JSON object.');
+        }
+        if (raw.version !== SCHEMA_VERSION) {
+          throw new Error(`Unsupported schema version: ${raw.version}`);
+        }
+        if (!raw.config || typeof raw.config !== 'object') {
+          throw new Error('Missing config object.');
+        }
+        const title = typeof raw.config.title === 'string' && raw.config.title.trim()
+          ? raw.config.title.trim().slice(0, 60)
+          : 'Daily Balance';
+        const unit = typeof raw.config.unit === 'string'
+          ? raw.config.unit.trim().slice(0, 16)
+          : '';
+        const dailyIncrement = Number(raw.config.dailyIncrement);
+        if (!Number.isFinite(dailyIncrement) || dailyIncrement < 0) {
+          throw new Error('config.dailyIncrement must be a non-negative number.');
+        }
+        const allowNegative = typeof raw.config.allowNegative === 'boolean'
+          ? raw.config.allowNegative
+          : true;
+
+        if (!raw.anchor || typeof raw.anchor !== 'object') {
+          throw new Error('Missing anchor object.');
+        }
+        if (!isValidDateString(raw.anchor.date)) {
+          throw new Error('anchor.date must be a valid YYYY-MM-DD date.');
+        }
+        const baseBalance = Number(raw.anchor.baseBalance);
+        if (!Number.isFinite(baseBalance)) {
+          throw new Error('anchor.baseBalance must be a finite number.');
+        }
+
+        if (!Array.isArray(raw.entries)) {
+          throw new Error('entries must be an array.');
+        }
+        const entries = raw.entries.map((e, i) => validateEntry(e, `entries[${i}]`));
+
+        let archivedEntries = [];
+        if (raw.archivedEntries !== undefined) {
+          if (!Array.isArray(raw.archivedEntries)) {
+            throw new Error('archivedEntries must be an array.');
+          }
+          archivedEntries = raw.archivedEntries.map((e, i) =>
+            validateEntry(e, `archivedEntries[${i}]`)
+          );
+        }
+
+        return {
+          version: SCHEMA_VERSION,
+          config: {
+            title,
+            unit,
+            dailyIncrement: roundNumber(dailyIncrement),
+            allowNegative,
+          },
+          anchor: {
+            date: raw.anchor.date,
+            baseBalance: roundNumber(baseBalance),
+          },
+          entries,
+          archivedEntries,
+        };
+      }
+
+      let storageAvailable = true;
+
+      function loadState() {
+        try {
+          const serialized = window.localStorage.getItem(STORAGE_KEY);
+          if (!serialized) {
+            const fresh = getDefaultState();
+            saveState(fresh);
+            return fresh;
+          }
+          const parsed = JSON.parse(serialized);
+          return validateState(parsed);
+        } catch (err) {
+          console.warn('[BalanceTracker] Failed to load state; falling back to default:', err);
+          return getDefaultState();
+        }
+      }
+
+      function saveState(nextState) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+          storageAvailable = true;
+          return true;
+        } catch (err) {
+          storageAvailable = false;
+          console.warn('[BalanceTracker] Unable to persist state to localStorage:', err);
+          return false;
+        }
+      }
+
+      function computeBalance(targetState, todayDateStr = getLocalDateString()) {
+        const rawElapsed = calculateElapsedDays(targetState.anchor.date, todayDateStr);
+        const elapsedDays = Math.max(0, rawElapsed);
+        const accruedTotal = roundNumber(elapsedDays * targetState.config.dailyIncrement);
+        const spentTotal = roundNumber(
+          targetState.entries.reduce((sum, entry) => sum + entry.amount, 0)
+        );
+        const currentBalance = roundNumber(
+          targetState.anchor.baseBalance + accruedTotal - spentTotal
+        );
+        return {
+          currentBalance,
+          elapsedDays,
+          accruedTotal,
+          spentTotal,
+        };
+      }
+
+      function generateId() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return `entry_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      }
+
+      let state = loadState();
+      let lastRenderedDate = getLocalDateString();
+
+      function addEntry(amount, note = '') {
+        const numericAmount = parseNumericInput(amount);
+        if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+          throw new Error('Enter a valid amount greater than 0.');
+        }
+        const cleanAmount = roundNumber(numericAmount);
+        const todayStr = getLocalDateString();
+        const { currentBalance } = computeBalance(state, todayStr);
+
+        if (!state.config.allowNegative && roundNumber(currentBalance - cleanAmount) < 0) {
+          throw new Error('Balance cannot go negative (change in Settings to allow).');
+        }
+
+        const entry = {
+          id: generateId(),
+          amount: cleanAmount,
+          note: String(note || '').trim().slice(0, 120),
+          timestamp: new Date().toISOString(),
+        };
+
+        state = {
+          ...state,
+          entries: [...state.entries, entry],
+        };
+        saveState(state);
+        return entry;
+      }
+
+      function deleteEntry(id) {
+        const index = state.entries.findIndex((e) => e.id === id);
+        if (index === -1) return null;
+        const removed = state.entries[index];
+        const nextEntries = state.entries.slice();
+        nextEntries.splice(index, 1);
+        state = {
+          ...state,
+          entries: nextEntries,
+        };
+        saveState(state);
+        return { entry: removed, index };
+      }
+
+      function restoreEntry(entry, index) {
+        if (!entry || state.entries.some((e) => e.id === entry.id)) return;
+        const nextEntries = state.entries.slice();
+        const insertAt = Math.min(Math.max(0, index), nextEntries.length);
+        nextEntries.splice(insertAt, 0, entry);
+        state = {
+          ...state,
+          entries: nextEntries,
+        };
+        saveState(state);
+      }
+
+      function updateSettings(updates, todayStr = getLocalDateString()) {
+        const nextTitle = updates.title !== undefined
+          ? (String(updates.title).trim().slice(0, 60) || 'Daily Balance')
+          : state.config.title;
+        const nextUnit = updates.unit !== undefined
+          ? String(updates.unit).trim().slice(0, 16)
+          : state.config.unit;
+        const nextAllowNegative = updates.allowNegative !== undefined
+          ? Boolean(updates.allowNegative)
+          : state.config.allowNegative;
+
+        let nextIncrement = state.config.dailyIncrement;
+        if (updates.dailyIncrement !== undefined && updates.dailyIncrement !== '') {
+          const parsedInc = parseNumericInput(updates.dailyIncrement);
+          if (!Number.isFinite(parsedInc) || parsedInc < 0) {
+            throw new Error('Daily increment must be 0 or greater.');
+          }
+          nextIncrement = roundNumber(parsedInc);
+        }
+
+        const hasOverride =
+          updates.overrideBalance !== undefined &&
+          updates.overrideBalance !== null &&
+          String(updates.overrideBalance).trim() !== '';
+
+        let parsedOverride = NaN;
+        if (hasOverride) {
+          parsedOverride = parseNumericInput(updates.overrideBalance);
+          if (!Number.isFinite(parsedOverride)) {
+            throw new Error('Manual balance adjustment must be a valid number.');
+          }
+          parsedOverride = roundNumber(parsedOverride);
+        }
+
+        const hasAnchorDate =
+          updates.anchorDate !== undefined &&
+          updates.anchorDate !== null &&
+          String(updates.anchorDate).trim() !== '';
+
+        if (hasAnchorDate && !isValidDateString(updates.anchorDate)) {
+          throw new Error('Anchor date must be a valid YYYY-MM-DD date.');
+        }
+
+        const anchorDateChanged = hasAnchorDate && updates.anchorDate !== state.anchor.date;
+        const rateChanged = nextIncrement !== state.config.dailyIncrement;
+
+        let nextAnchor = { ...state.anchor };
+        let nextEntries = state.entries;
+        let nextArchived = state.archivedEntries;
+
+        if (hasOverride) {
+          nextAnchor = {
+            date: anchorDateChanged ? updates.anchorDate : todayStr,
+            baseBalance: parsedOverride,
+          };
+          if (state.entries.length > 0) {
+            nextArchived = [...state.archivedEntries, ...state.entries];
+            nextEntries = [];
+          }
+        } else if (rateChanged && !anchorDateChanged) {
+          // Snapshot current balance before applying new daily rate so past days are preserved.
+          const { currentBalance } = computeBalance(state, todayStr);
+          nextAnchor = {
+            date: todayStr,
+            baseBalance: currentBalance,
+          };
+          if (state.entries.length > 0) {
+            nextArchived = [...state.archivedEntries, ...state.entries];
+            nextEntries = [];
+          }
+        } else if (anchorDateChanged) {
+          nextAnchor = {
+            ...state.anchor,
+            date: updates.anchorDate,
+          };
+        }
+
+        state = {
+          version: SCHEMA_VERSION,
+          config: {
+            title: nextTitle,
+            unit: nextUnit,
+            dailyIncrement: nextIncrement,
+            allowNegative: nextAllowNegative,
+          },
+          anchor: nextAnchor,
+          entries: nextEntries,
+          archivedEntries: nextArchived,
+        };
+        saveState(state);
+        return state;
+      }
+
+      // ---------------------------------------------------------------
+      // Formatting Helpers
+      // ---------------------------------------------------------------
+
+      function formatNumber(num) {
+        const value = roundNumber(num);
+        const abs = Math.abs(value);
+        if (Number.isInteger(abs)) {
+          return abs.toLocaleString(undefined, { maximumFractionDigits: 0 });
+        }
+        if (Math.abs(abs * 100 - Math.round(abs * 100)) < 1e-6) {
+          return abs.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+        }
+        return abs.toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 4,
+        });
+      }
+
+      function formatValue(num, unit, { showPlus = false } = {}) {
+        const value = roundNumber(num);
+        const sign = value < 0 ? '-' : (showPlus ? '+' : '');
+        const numText = formatNumber(value);
+        if (!unit) return `${sign}${numText}`;
+        if (PREFIX_UNITS.has(unit)) {
+          return `${sign}${unit}${numText}`;
+        }
+        return `${sign}${numText} ${unit}`;
+      }
+
+      function formatTimestamp(isoString) {
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) return isoString;
+        const entryDay = getLocalDateString(date);
+        const todayDay = getLocalDateString();
+        const timePart = date.toLocaleTimeString(undefined, {
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+        if (entryDay === todayDay) {
+          return `Today, ${timePart}`;
+        }
+        const datePart = date.toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric',
+        });
+        return `${datePart}, ${timePart}`;
+      }
+
+      function getPresetAmounts(dailyIncrement) {
+        const base = [1, 5, 10];
+        if (dailyIncrement > 0 && !base.includes(dailyIncrement)) {
+          if (dailyIncrement > 10 && dailyIncrement <= 10000) {
+            return [1, 5, 10, dailyIncrement];
+          }
+        }
+        return base;
+      }
+
+      // ---------------------------------------------------------------
+      // Phase 2: Mobile-First UI & Event Wiring
+      // ---------------------------------------------------------------
+
+      const dom = {
+        appTitle: document.getElementById('app-title'),
+        offlinePill: document.getElementById('offline-pill'),
+        ratePill: document.getElementById('rate-pill'),
+        balanceReadout: document.getElementById('balance-readout'),
+        breakdownSubtitle: document.getElementById('breakdown-subtitle'),
+        presetChips: document.getElementById('preset-chips'),
+        subtractForm: document.getElementById('subtract-form'),
+        amountInput: document.getElementById('amount-input'),
+        noteInput: document.getElementById('note-input'),
+        subtractError: document.getElementById('subtract-error'),
+        entryCount: document.getElementById('entry-count'),
+        entriesList: document.getElementById('entries-list'),
+        emptyState: document.getElementById('empty-state'),
+        archivedDetails: document.getElementById('archived-details'),
+        archivedSummaryLabel: document.getElementById('archived-summary-label'),
+        archivedList: document.getElementById('archived-list'),
+        openSettingsBtn: document.getElementById('open-settings-btn'),
+        closeSettingsBtn: document.getElementById('close-settings-btn'),
+        settingsModal: document.getElementById('settings-modal'),
+        settingsForm: document.getElementById('settings-form'),
+        settingTitle: document.getElementById('setting-title'),
+        settingUnit: document.getElementById('setting-unit'),
+        settingIncrement: document.getElementById('setting-increment'),
+        settingAllowNegative: document.getElementById('setting-allow-negative'),
+        settingOverride: document.getElementById('setting-override'),
+        settingAnchorDate: document.getElementById('setting-anchor-date'),
+        anchorSummaryHint: document.getElementById('anchor-summary-hint'),
+        settingsError: document.getElementById('settings-error'),
+        exportJsonBtn: document.getElementById('export-json-btn'),
+        copyJsonBtn: document.getElementById('copy-json-btn'),
+        importJsonInput: document.getElementById('import-json-input'),
+        importError: document.getElementById('import-error'),
+        appVersionLabel: document.getElementById('app-version-label'),
+        storageStatusLabel: document.getElementById('storage-status-label'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toast-message'),
+        toastActionBtn: document.getElementById('toast-action-btn'),
+      };
+
+      let toastTimer = null;
+      let toastActionHandler = null;
+
+      function showToast(message, actionLabel = null, onAction = null, durationMs = 4500) {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        dom.toastMessage.textContent = message;
+        toastActionHandler = onAction;
+        if (actionLabel && typeof onAction === 'function') {
+          dom.toastActionBtn.textContent = actionLabel;
+          dom.toastActionBtn.hidden = false;
+        } else {
+          dom.toastActionBtn.hidden = true;
+        }
+        dom.toast.classList.add('visible');
+        toastTimer = setTimeout(() => {
+          hideToast();
+        }, durationMs);
+      }
+
+      function hideToast() {
+        dom.toast.classList.remove('visible');
+        toastActionHandler = null;
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+      }
+
+      dom.toastActionBtn.addEventListener('click', () => {
+        const fn = toastActionHandler;
+        hideToast();
+        if (typeof fn === 'function') fn();
+      });
+
+      function setInlineError(el, message) {
+        if (message) {
+          el.textContent = message;
+          el.classList.add('visible');
+        } else {
+          el.textContent = '';
+          el.classList.remove('visible');
+        }
+      }
+
+      function buildEntryElement(entry, unit, { deletable = true } = {}) {
+        const li = document.createElement('li');
+        li.className = 'entry-item';
+
+        const meta = document.createElement('div');
+        meta.className = 'entry-meta';
+
+        const noteEl = document.createElement('span');
+        noteEl.className = entry.note ? 'entry-note' : 'entry-note is-placeholder';
+        noteEl.textContent = entry.note || 'Deduction';
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'entry-time';
+        timeEl.textContent = formatTimestamp(entry.timestamp);
+
+        meta.append(noteEl, timeEl);
+
+        const right = document.createElement('div');
+        right.className = 'entry-right';
+
+        const amountEl = document.createElement('span');
+        amountEl.className = 'entry-amount';
+        amountEl.textContent = formatValue(-entry.amount, unit);
+        right.append(amountEl);
+
+        if (deletable) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'delete-btn';
+          delBtn.setAttribute('aria-label', `Delete ${entry.note || 'entry'} of ${formatValue(entry.amount, unit)}`);
+          delBtn.dataset.entryId = entry.id;
+          delBtn.innerHTML =
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<polyline points="3 6 5 6 21 6"></polyline>' +
+            '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>' +
+            '<path d="M10 11v6"></path><path d="M14 11v6"></path>' +
+            '<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>' +
+            '</svg>';
+          right.append(delBtn);
+        }
+
+        li.append(meta, right);
+        return li;
+      }
+
+      function render() {
+        const todayStr = getLocalDateString();
+        lastRenderedDate = todayStr;
+        const { unit, title, dailyIncrement } = state.config;
+        const { currentBalance, elapsedDays, accruedTotal, spentTotal } = computeBalance(state, todayStr);
+
+        // Header & document title
+        dom.appTitle.textContent = title;
+        document.title = title;
+
+        // Hero Card
+        dom.ratePill.textContent = `${formatValue(dailyIncrement, unit, { showPlus: true })} / day`;
+        dom.balanceReadout.textContent = formatValue(currentBalance, unit);
+        dom.balanceReadout.classList.toggle('is-negative', currentBalance < 0);
+
+        const dayLabel = elapsedDays === 1 ? '1 day' : `${elapsedDays} days`;
+        const parts = [];
+        if (state.anchor.baseBalance !== 0) {
+          parts.push(`Base ${formatValue(state.anchor.baseBalance, unit)}`);
+        }
+        parts.push(`${formatValue(accruedTotal, unit, { showPlus: true })} accrued over ${dayLabel}`);
+        parts.push(`${formatValue(-spentTotal, unit)} spent`);
+        dom.breakdownSubtitle.textContent = parts.join(' · ');
+
+        // Preset chips
+        const presets = getPresetAmounts(dailyIncrement);
+        dom.presetChips.innerHTML = '';
+        for (const amount of presets) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip';
+          btn.dataset.presetAmount = String(amount);
+          btn.textContent = formatValue(-amount, unit);
+          dom.presetChips.append(btn);
+        }
+
+        // Active entries list (reverse-chronological)
+        const activeCount = state.entries.length;
+        dom.entryCount.textContent = activeCount === 1 ? '1 entry' : `${activeCount} entries`;
+        dom.entriesList.innerHTML = '';
+
+        if (activeCount === 0) {
+          dom.emptyState.hidden = false;
+        } else {
+          dom.emptyState.hidden = true;
+          const reversed = state.entries.slice().reverse();
+          const frag = document.createDocumentFragment();
+          for (const entry of reversed) {
+            frag.append(buildEntryElement(entry, unit, { deletable: true }));
+          }
+          dom.entriesList.append(frag);
+        }
+
+        // Archived history
+        const archivedCount = state.archivedEntries.length;
+        if (archivedCount > 0) {
+          dom.archivedDetails.hidden = false;
+          dom.archivedSummaryLabel.textContent = `Archived History (${archivedCount})`;
+          dom.archivedList.innerHTML = '';
+          const frag = document.createDocumentFragment();
+          for (const entry of state.archivedEntries.slice().reverse()) {
+            frag.append(buildEntryElement(entry, unit, { deletable: false }));
+          }
+          dom.archivedList.append(frag);
+        } else {
+          dom.archivedDetails.hidden = true;
+          dom.archivedDetails.open = false;
+        }
+
+        // Footer version & storage state
+        dom.appVersionLabel.textContent = APP_VERSION;
+        dom.storageStatusLabel.textContent = storageAvailable
+          ? 'Saved in localStorage'
+          : 'Storage unavailable';
+      }
+
+      function updateOnlineStatus() {
+        dom.offlinePill.classList.toggle('visible', !navigator.onLine);
+      }
+
+      // Quick-subtract form submit
+      dom.subtractForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        setInlineError(dom.subtractError, '');
+        try {
+          const entry = addEntry(dom.amountInput.value, dom.noteInput.value);
+          dom.amountInput.value = '';
+          dom.noteInput.value = '';
+          render();
+          showToast(
+            `Subtracted ${formatValue(entry.amount, state.config.unit)}`,
+            'Undo',
+            () => {
+              deleteEntry(entry.id);
+              render();
+            }
+          );
+        } catch (err) {
+          setInlineError(dom.subtractError, err.message);
+          dom.amountInput.focus();
+        }
+      });
+
+      dom.amountInput.addEventListener('input', () => {
+        setInlineError(dom.subtractError, '');
+      });
+
+      // Preset chips one-tap logging
+      dom.presetChips.addEventListener('click', (event) => {
+        const chip = event.target.closest('button[data-preset-amount]');
+        if (!chip) return;
+        setInlineError(dom.subtractError, '');
+        const amount = Number(chip.dataset.presetAmount);
+        try {
+          const entry = addEntry(amount, dom.noteInput.value);
+          dom.noteInput.value = '';
+          render();
+          showToast(
+            `Subtracted ${formatValue(entry.amount, state.config.unit)}`,
+            'Undo',
+            () => {
+              deleteEntry(entry.id);
+              render();
+            }
+          );
+        } catch (err) {
+          setInlineError(dom.subtractError, err.message);
+        }
+      });
+
+      // Delete entry with Undo toast
+      dom.entriesList.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-entry-id]');
+        if (!btn) return;
+        const removed = deleteEntry(btn.dataset.entryId);
+        if (!removed) return;
+        render();
+        showToast(
+          `Removed ${formatValue(-removed.entry.amount, state.config.unit)}`,
+          'Undo',
+          () => {
+            restoreEntry(removed.entry, removed.index);
+            render();
+          }
+        );
+      });
+
+      // Settings Modal
+      function openSettingsModal() {
+        const { unit } = state.config;
+        dom.settingTitle.value = state.config.title;
+        dom.settingUnit.value = state.config.unit;
+        dom.settingIncrement.value = String(state.config.dailyIncrement);
+        dom.settingAllowNegative.checked = state.config.allowNegative;
+        dom.settingOverride.value = '';
+        dom.settingAnchorDate.value = state.anchor.date;
+        dom.anchorSummaryHint.textContent =
+          `Current anchor: ${state.anchor.date} with base balance ${formatValue(state.anchor.baseBalance, unit)}.`;
+        setInlineError(dom.settingsError, '');
+        setInlineError(dom.importError, '');
+
+        dom.settingsModal.hidden = false;
+        requestAnimationFrame(() => {
+          dom.settingsModal.classList.add('open');
+        });
+      }
+
+      function closeSettingsModal() {
+        dom.settingsModal.classList.remove('open');
+        setTimeout(() => {
+          if (!dom.settingsModal.classList.contains('open')) {
+            dom.settingsModal.hidden = true;
+          }
+        }, 210);
+      }
+
+      dom.openSettingsBtn.addEventListener('click', openSettingsModal);
+      dom.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      dom.settingsModal.addEventListener('click', (event) => {
+        if (event.target === dom.settingsModal) {
+          closeSettingsModal();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && dom.settingsModal.classList.contains('open')) {
+          closeSettingsModal();
+        }
+      });
+
+      dom.settingsForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        setInlineError(dom.settingsError, '');
+        try {
+          updateSettings({
+            title: dom.settingTitle.value,
+            unit: dom.settingUnit.value,
+            dailyIncrement: dom.settingIncrement.value,
+            allowNegative: dom.settingAllowNegative.checked,
+            overrideBalance: dom.settingOverride.value,
+            anchorDate: dom.settingAnchorDate.value,
+          });
+          render();
+          closeSettingsModal();
+          showToast('Settings saved');
+        } catch (err) {
+          setInlineError(dom.settingsError, err.message);
+        }
+      });
+
+      // Export JSON (file download)
+      dom.exportJsonBtn.addEventListener('click', () => {
+        const json = JSON.stringify(state, null, 2);
+        const filename = `balance-backup-${getLocalDateString()}.json`;
+        try {
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Exported ${filename}`);
+        } catch (err) {
+          copyTextToClipboard(json)
+            .then(() => showToast('Download unavailable — copied JSON to clipboard'))
+            .catch(() => setInlineError(dom.importError, 'Could not export backup.'));
+        }
+      });
+
+      // Copy JSON to clipboard (helpful for mobile WebViews)
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.append(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        textarea.remove();
+        if (!ok) throw new Error('Clipboard copy failed');
+      }
+
+      dom.copyJsonBtn.addEventListener('click', async () => {
+        setInlineError(dom.importError, '');
+        try {
+          await copyTextToClipboard(JSON.stringify(state, null, 2));
+          showToast('Backup JSON copied to clipboard');
+        } catch (err) {
+          setInlineError(dom.importError, 'Clipboard access denied.');
+        }
+      });
+
+      // Import JSON with strict schema validation
+      dom.importJsonInput.addEventListener('change', async (event) => {
+        setInlineError(dom.importError, '');
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const validated = validateState(parsed);
+          state = validated;
+          saveState(state);
+          render();
+          closeSettingsModal();
+          showToast('Backup imported successfully');
+        } catch (err) {
+          setInlineError(dom.importError, `Import failed: ${err.message}`);
+        }
+      });
+
+      // Keep UI fresh across midnight rollover without mutating stored state
+      function checkDateRollover() {
+        const nowDay = getLocalDateString();
+        if (nowDay !== lastRenderedDate) {
+          render();
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkDateRollover();
+        }
+      });
+      window.addEventListener('focus', checkDateRollover);
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      setInterval(checkDateRollover, 60000);
+
+      // Phase 3: Service Worker registration (network-first cache-safe updates)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('[BalanceTracker] Service Worker registration failed:', err);
+          });
+        });
+      }
+
+      // Initial render
+      updateOnlineStatus();
+      render();
+
+      // Public API for console verification & automated tests
+      window.BalanceTracker = Object.freeze({
+        STORAGE_KEY,
+        SCHEMA_VERSION,
+        APP_VERSION,
+        getDefaultState,
+        validateState,
+        loadState,
+        saveState,
+        getLocalDateString,
+        calculateElapsedDays,
+        computeBalance,
+        addEntry,
+        deleteEntry,
+        restoreEntry,
+        updateSettings,
+        getState: () => (typeof structuredClone === 'function' ? structuredClone(state) : JSON.parse(JSON.stringify(state))),
+        render,
+      });
+    })();
+  </script>
+</body>
+</html>
